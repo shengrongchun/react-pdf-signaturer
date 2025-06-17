@@ -1,59 +1,41 @@
 .pdf-tool-wrap {
-  position: relative;
-  top: 0;
+  position: fixed;
+  bottom: 0;
   left: 0;
   width: 100%;
-  height: 35px;
-  background:#efdeb2;
+  height: 50px;
+  background: #fff;
   overflow: hidden;
   text-align: center;
   z-index: 800;
-  overflow: hidden;
-  .pdf-tool-title {
-    float: left;
-    text-indent: 10px;
-    line-height: 35px;
-    margin-right: 10px;
-  }
-  .pdf-tool-list {
+  .loading {
     position: absolute;
-    list-style: none;
-    height: 33px;
-    background: #f1d790;
-    right: 0;
-  }
-  .tool-item {
-    position: relative;
-    float: left;
-    line-height: 35px;
-    margin: 0 10px;
-    cursor: pointer;
-  }
-  .item-icon {
-    width: 24px;
-    height: 24px;
-    vertical-align: middle;
-  }
-  .upload {
-    input {
-      cursor: pointer;
-      position: absolute;
-      opacity: 0;
-      display: inline-block;
-      width: 100%;
-      height: 100%;
-      left: 0;
-      top: 0;
+    width: 100%;
+    height: 100%;
+    line-height: 50px;
+    background-color: #eee;
+    opacity: 0.5;
+    img {
+      width: 20px;
     }
   }
-  .line {
-    display: inline-block;
-    height: 39px;
-    line-height: 39px;
-    width: 1px;
-    color: #a58888;
-    float: left;
-    margin-left: -1px;
+  .tool-btns {
+    height: 50px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    li {
+      display: inline-block;
+      padding: 5px 25px;
+      border-radius: 5px;
+      background-color: #f56c6c;
+      color: #fff;
+      &.sign {
+        background-color: #67c23a;
+      }
+      &.confirm {
+        background-color: #409eff;
+      }
+    }
   }
-  
 }

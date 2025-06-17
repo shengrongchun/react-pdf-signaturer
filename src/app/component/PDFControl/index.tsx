@@ -2,64 +2,76 @@ import * as React from "react";
 import "./index.less";
 import { initSignCanvasSize } from "../../../util/canvasTool";
 import { DEFAULT_SCALE_VALUE } from "../../constants/index";
-import zoomOutIcon from "../../assets/zoomOut.png";
-import zoomInIcon from "../../assets/zoomIn.png";
-import deleteIcon from "../../assets/delete.png";
-import downloadIcon from "../../assets/download.png";
-import editdIcon from "../../assets/edit.png";
-import textIcon from "../../assets/text.png";
-import pdfIcon from "../../assets/pdfIcon.png";
-import pictureIcon from "../../assets/picture.png";
+import loadingGif from "../../assets/loading.gif";
 
 interface Props {
   showSignWritePannel: () => void;
   deleteSignInCanvas: () => void;
   uploadPdf: (e: any) => Promise<void>;
-  downloadPdf: () => void;
+  downloadPdf: () => any;
   pdfViewerRef: any;
 }
 
 const PDFControl = React.memo((props: Props) => {
   const [pdfScale, setPdfScale] = React.useState<any>(DEFAULT_SCALE_VALUE);
-  const { uploadPdf, pdfViewerRef, showSignWritePannel,
-    deleteSignInCanvas, downloadPdf } = props;
+  const { pdfViewerRef, showSignWritePannel, deleteSignInCanvas, downloadPdf } =
+    props;
 
   // 重新设置pdf尺寸
   const setPdfView = (scaleValue: number) => {
     pdfViewerRef.current.currentScaleValue = scaleValue;
     setPdfScale(scaleValue);
     initSignCanvasSize();
-  }
+  };
+  const [loading, setLoading] = React.useState(false);
+  const onConfirm = async () => {
+    const buffer = await downloadPdf();
+    if (buffer) {
+      // 转换为 File 对象
+      const file = new File(
+        [buffer], // 将 ArrayBuffer 放入数组
+        "contract.pdf", // 设置文件名（含扩展名）
+        { type: "application/pdf" } // 明确 MIME 类型
+      );
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("dir", "contract");
+      try {
+        setLoading(true);
+        const res = await fetch(
+          "http://dev-amms.zchytc.com/api/admin/sys-file/uploadForApp",
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+        console.log("结果", res);
+        setLoading(false);
+      } catch (error) {
+        setLoading(false);
+        console.error(error);
+      }
+    }
+  };
 
-  return <div className="pdf-tool-wrap">
-      <h3 className="pdf-tool-title">PDF Signaturer</h3>
-      <ul className="pdf-tool-list">
-        <li className="tool-item upload">
-          <input type="file" accept="pdf" title="上传PDF" onChange={uploadPdf} />
-          <img className="item-icon" src={pdfIcon} alt="zoomout" />
+  return (
+    <div className="pdf-tool-wrap">
+      {loading && (
+        <div className="loading">
+          <img src={loadingGif}></img>
+        </div>
+      )}
+      <ul className="tool-btns">
+        <li onClick={deleteSignInCanvas}>清除</li>
+        <li onClick={showSignWritePannel} className="sign">
+          签名
         </li>
-        <li className="tool-item zoom-out" onClick={() =>
-          setPdfView(pdfViewerRef.current._currentScale * 1.1)}>
-          <img className="item-icon" src={zoomOutIcon} alt="zoomout" />
-        </li>
-        <li className="tool-item zoom-in" onClick={() => {
-              if (pdfScale !== DEFAULT_SCALE_VALUE) {
-                setPdfView(pdfViewerRef.current._currentScale / 1.1);
-              }
-          }}>
-          <img className="item-icon zoom-in" src={zoomInIcon} alt="zoomin" />
-        </li>
-        <li className="tool-item edit" onClick={showSignWritePannel}>
-          <img className="item-icon edit" src={editdIcon} alt="edit" />
-        </li>
-        <li className="tool-item clean" onClick={deleteSignInCanvas}>
-          <img className="item-icon" src={deleteIcon} alt="clean" />
-        </li>
-        <li className="tool-item download" onClick={downloadPdf}>
-          <img className="item-icon download" src={downloadIcon} alt="download" />
+        <li onClick={onConfirm} className="confirm">
+          确认
         </li>
       </ul>
     </div>
-})
+  );
+});
 
 export default PDFControl;
