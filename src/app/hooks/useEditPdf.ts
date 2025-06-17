@@ -110,14 +110,11 @@ export const useEditPdf = (
       return;
     }
     try {
-      const response = await fetch(
-        "http://localhost:3009/pdfSign/contract/stream",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url }),
-        }
-      );
+      const response = await fetch("/pdfSign/contract/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`);
       }

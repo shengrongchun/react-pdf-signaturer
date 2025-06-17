@@ -38,14 +38,23 @@ const PDFControl = React.memo((props: Props) => {
       formData.append("dir", "contract");
       try {
         setLoading(true);
-        const res = await fetch(
-          "http://dev-amms.zchytc.com/api/admin/sys-file/uploadForApp",
-          {
-            method: "POST",
-            body: formData,
+        const res = await fetch("/api/admin/sys-file/uploadForApp", {
+          method: "POST",
+          body: formData,
+        }).then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
           }
-        );
+          return response.json();
+        });
         console.log("结果", res);
+        if (typeof wx !== undefined) {
+          console.log("wx", wx);
+          wx.miniProgram.navigateBack({
+            delta: 1,
+          });
+          wx.miniProgram.postMessage({ data: res });
+        }
         setLoading(false);
       } catch (error) {
         setLoading(false);
