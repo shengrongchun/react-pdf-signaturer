@@ -47,9 +47,7 @@ const PDFControl = React.memo((props: Props) => {
           }
           return response.json();
         });
-        console.log("结果", res);
         if (typeof wx !== undefined) {
-          console.log("wx", wx);
           wx.miniProgram.navigateBack({
             delta: 1,
           });
